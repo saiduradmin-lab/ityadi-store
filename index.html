@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ইত্যাদি স্টোর | অনলাইন মুদি দোকান</title>
+<style>
+:root{--green:#137547;--dark:#123b2b;--bg:#f4f8f5;--line:#e2ebe5}*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:#183329}header{background:var(--green);color:white;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{margin:0;font-size:25px}header small{opacity:.9}.wrap{max-width:1100px;margin:auto;padding:20px 16px}.hero{background:#e1f3e8;border-radius:18px;padding:22px;margin:12px 0 20px}.hero h2{margin:0 0 8px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.toolbar input,.toolbar select,input,textarea{padding:11px;border:1px solid #ccd9d0;border-radius:10px;font:inherit;background:white}.toolbar input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.product,.panel{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}.product img{width:100%;height:135px;object-fit:cover;background:#edf2ee}.product .info{padding:12px}.product h3{font-size:16px;margin:0 0 5px}.muted{color:#6b7d73;font-size:13px}.price{font-weight:750;color:var(--green);margin:7px 0}.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:white;font:inherit;cursor:pointer}.btn.secondary{background:#e7f2eb;color:var(--dark)}.btn.danger{background:#b83232}.btn:disabled{opacity:.5}.top-actions{display:flex;gap:8px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel{padding:16px;margin:14px 0}.hidden{display:none!important}.cart-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.cart-row input{width:65px}.field{display:grid;gap:5px;margin:9px 0}.field input,.field textarea,.field select{width:100%}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.notice{background:#fff6dc;padding:12px;border-radius:10px;font-size:14px}.footer{text-align:center;padding:28px;color:#64766b;font-size:13px}a{color:var(--green)}@media(min-width:700px){.product img{height:170px}}
+</style>
+</head>
+<body>
+<header><div><h1>🛒 ইত্যাদি স্টোর</h1><small>আপনার নিত্যপ্রয়োজনীয় বাজার, এক জায়গায়</small></div><div class="top-actions"><button class="btn secondary" onclick="showCart()">কার্ট <span id="cartCount">0</span></button><button class="btn secondary" onclick="openAdmin()">অ্যাডমিন</button></div></header>
+<main class="wrap">
+<section class="hero"><h2>স্বাগতম ইত্যাদি স্টোরে!</h2><div>ঘরে বসেই পছন্দের মুদি পণ্য বেছে নিন এবং WhatsApp-এ অর্ডার করুন।</div></section>
+<div class="toolbar"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div>
+<section><div class="section-title"><h2>আমাদের পণ্য</h2><span class="muted" id="productCount"></span></div><div class="grid" id="products"></div></section>
+<section class="panel hidden" id="cartPanel"><div class="section-title"><h2>আপনার শপিং কার্ট</h2><button class="btn secondary" onclick="hideCart()">বন্ধ করুন</button></div><div id="cartItems"></div><p><b>মোট: ৳<span id="cartTotal">0</span></b></p><p class="notice">ডেলিভারি চার্জ: দোকানদারের সাথে কথা বলুন</p><div class="field"><label>আপনার নাম</label><input id="buyerName" placeholder="নাম লিখুন"></div><div class="field"><label>মোবাইল নম্বর</label><input id="buyerPhone" placeholder="01XXXXXXXXX"></div><div class="field"><label>ডেলিভারির ঠিকানা</label><textarea id="buyerAddress" rows="2" placeholder="আপনার সম্পূর্ণ ঠিকানা"></textarea></div><button class="btn" onclick="sendOrder()">WhatsApp-এ অর্ডার করুন</button></section>
+<section class="panel hidden" id="adminPanel"><div class="section-title"><h2>অ্যাডমিন প্যানেল</h2><button class="btn secondary" onclick="closeAdmin()">বন্ধ করুন</button></div><div id="loginBox"><p>অ্যাডমিন পাসওয়ার্ড দিন</p><input id="adminPass" type="password" placeholder="ডিফল্ট: 1234"><button class="btn" onclick="login()">লগইন</button></div><div id="adminTools" class="hidden">
+<div class="notice">এই ডেমো সংস্করণে পণ্য ও সেটিংস এই ব্রাউজারের Local Storage-এ থাকে। লাইভ সাইটে সব গ্রাহকের জন্য একই পণ্য দেখাতে অনলাইন ডেটাবেস যুক্ত করতে হবে।</div>
+<h3>দোকানের সেটিংস</h3><div class="admin-grid"><div class="field"><label>WhatsApp নম্বর (দেশের কোডসহ, যেমন 8801XXXXXXXXX)</label><input id="waNumber"></div><div class="field"><label>নতুন অ্যাডমিন পাসওয়ার্ড</label><input id="newPass" type="password" placeholder="নতুন পাসওয়ার্ড"></div></div><button class="btn" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
+<h3>নতুন পণ্য যোগ করুন / সম্পাদনা</h3><input type="hidden" id="editId"><div class="admin-grid"><div class="field"><label>পণ্যের নাম</label><input id="pName" placeholder="যেমন: মিনিকেট চাল"></div><div class="field"><label>দাম (টাকা)</label><input id="pPrice" type="number" min="0" placeholder="দাম"></div><div class="field"><label>ক্যাটাগরি</label><input id="pCat" placeholder="যেমন: চাল-ডাল"></div><div class="field"><label>ছবির URL অথবা ছবি আপলোড</label><input id="pImage" placeholder="https://..."><input id="pFile" type="file" accept="image/*"></div></div><button class="btn" onclick="saveProduct()">পণ্য সংরক্ষণ</button><button class="btn secondary" onclick="resetForm()">ফর্ম পরিষ্কার</button>
+<h3>পণ্যের তালিকা</h3><div id="adminProducts"></div>
+</div></section>
+</main><div class="footer">© ইত্যাদি স্টোর · অনলাইন মুদি দোকান</div>
+<script>
+const starter=[
+{id:1,name:"মিনিকেট চাল (১ কেজি)",price:75,cat:"চাল-ডাল",image:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500"},
+{id:2,name:"মসুর ডাল (১ কেজি)",price:130,cat:"চাল-ডাল",image:"https://images.unsplash.com/photo-1515543904379-3d757adowe?auto=format&fit=crop&w=500"},
+{id:3,name:"সয়াবিন তেল (১ লিটার)",price:175,cat:"তেল-মসলা",image:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"},
+{id:4,name:"চিনি (১ কেজি)",price:125,cat:"নিত্যপ্রয়োজনীয়",image:"https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=500"},
+{id:5,name:"আলু (১ কেজি)",price:35,cat:"সবজি",image:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500"},
+{id:6,name:"ডিম (১২টি)",price:150,cat:"অন্যান্য",image:"https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?w=500"}
+];
+let products=JSON.parse(localStorage.getItem("etc_products")||"null")||starter;
+let cart=JSON.parse(localStorage.getItem("etc_cart")||"{}");
+let pass=localStorage.getItem("etc_pass")||"1234";
+let wa=localStorage.getItem("etc_wa")||"8801629607780";
+function persist(){localStorage.setItem("etc_products",JSON.stringify(products));localStorage.setItem("etc_cart",JSON.stringify(cart))}
+function money(n){return Number(n||0).toLocaleString("en-US")}
+function renderProducts(){
+ let q=document.getElementById("search").value.toLowerCase(),c=document.getElementById("category").value;
+ let cats=[...new Set(products.map(p=>p.cat).filter(Boolean))],sel=document.getElementById("category"),old=sel.value;
+ sel.innerHTML='<option value="">সব ক্যাটাগরি</option>'+cats.map(x=>`<option>${esc(x)}</option>`).join("");sel.value=cats.includes(old)?old:c;
+ let list=products.filter(p=>(p.name.toLowerCase().includes(q))&&(!sel.value||p.cat===sel.value));
+ document.getElementById("productCount").textContent=list.length+"টি পণ্য";
+ document.getElementById("products").innerHTML=list.map(p=>`<article class="product"><img src="${esc(p.image||'')}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/400x300?text=Product'"><div class="info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat||"")}</div><div class="price">৳${money(p.price)}</div><button class="btn" onclick="addCart(${p.id})">কার্টে যোগ করুন</button></div></article>`).join("")||"<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+ updateCartCount();
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addCart(id){cart[id]=(cart[id]||0)+1;persist();updateCartCount()}
+function updateCartCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function showCart(){document.getElementById("cartPanel").classList.remove("hidden");renderCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"})}
+function hideCart(){document.getElementById("cartPanel").classList.add("hidden")}
+function renderCart(){let entries=Object.entries(cart).filter(([id,n])=>n>0),total=0;document.getElementById("cartItems").innerHTML=entries.map(([id,n])=>{let p=products.find(x=>x.id==id);if(!p)return "";total+=p.price*n;return `<div class="cart-row"><div><b>${esc(p.name)}</b><div class="muted">৳${money(p.price)} × ${n}</div></div><div><input type="number" min="0" value="${n}" onchange="changeQty(${id},this.value)"></div></div>`}).join("")||"কার্ট খালি";document.getElementById("cartTotal").textContent=money(total)}
+function changeQty(id,n){if(+n<=0)delete cart[id];else cart[id]=Math.min(99,+n);persist();renderCart();updateCartCount()}
+function sendOrder(){
+ let entries=Object.entries(cart).filter(([id,n])=>n>0),name=document.getElementById("buyerName").value.trim(),phone=document.getElementById("buyerPhone").value.trim(),addr=document.getElementById("buyerAddress").value.trim();
+ if(!entries.length)return alert("প্রথমে কার্টে পণ্য যোগ করুন।");if(!name||!phone||!addr)return alert("নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।");if(!wa)return alert("অ্যাডমিন প্যানেলে WhatsApp নম্বর সেট করা হয়নি।");
+ let total=0,lines=entries.map(([id,n])=>{let p=products.find(x=>x.id==id);if(!p)return "";total+=p.price*n;return `• ${p.name} — ${n} × ৳${p.price} = ৳${p.price*n}${p.image&&!p.image.startsWith("data:")?"\\nছবি: "+p.image:""}`});
+ let msg=`নতুন অর্ডার — ইত্যাদি স্টোর\\n\\n${lines.join("\\n")}\\n\\nমোট পণ্যের দাম: ৳${total}\\nডেলিভারি চার্জ: দোকানদারের সাথে কথা বলুন\\n\\nনাম: ${name}\\nমোবাইল: ${phone}\\nঠিকানা: ${addr}`;
+ window.open("https://wa.me/"+wa.replace(/\D/g,"")+"?text="+encodeURIComponent(msg),"_blank");
+}
+function openAdmin(){document.getElementById("adminPanel").classList.remove("hidden");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});document.getElementById("waNumber").value=wa}
+function closeAdmin(){document.getElementById("adminPanel").classList.add("hidden")}
+function login(){if(document.getElementById("adminPass").value!==pass)return alert("পাসওয়ার্ড সঠিক নয়");document.getElementById("loginBox").classList.add("hidden");document.getElementById("adminTools").classList.remove("hidden");document.getElementById("waNumber").value=wa;renderAdmin()}
+function saveSettings(){wa=document.getElementById("waNumber").value.trim();localStorage.setItem("etc_wa",wa);let np=document.getElementById("newPass").value;if(np){pass=np;localStorage.setItem("etc_pass",pass);document.getElementById("newPass").value=""}alert("সেটিংস সংরক্ষণ হয়েছে")}
+function saveProduct(){let name=document.getElementById("pName").value.trim(),price=+document.getElementById("pPrice").value,cat=document.getElementById("pCat").value.trim(),file=document.getElementById("pFile").files[0],url=document.getElementById("pImage").value.trim(),id=+document.getElementById("editId").value;
+ if(!name||!Number.isFinite(price)||price<0)return alert("পণ্যের নাম ও সঠিক দাম দিন");
+ let old=products.find(p=>p.id===id),image=url||old?.image||"";
+ const finish=img=>{let obj={id:id||Date.now(),name,price,cat,image:img};if(id)products=products.map(p=>p.id===id?obj:p);else products.push(obj);persist();resetForm();renderProducts();renderAdmin();};
+ if(file){let r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(file)}else finish(image)
+}
+function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;document.getElementById("editId").value=id;document.getElementById("pName").value=p.name;document.getElementById("pPrice").value=p.price;document.getElementById("pCat").value=p.cat;document.getElementById("pImage").value=p.image.startsWith("data:")?"":p.image;document.getElementById("pFile").value="";document.getElementById("pName").scrollIntoView({behavior:"smooth"})}
+function deleteProduct(id){if(confirm("এই পণ্যটি মুছে ফেলবেন?")){products=products.filter(p=>p.id!==id);delete cart[id];persist();renderProducts();renderAdmin()}}
+function resetForm(){["editId","pName","pPrice","pCat","pImage","pFile"].forEach(id=>document.getElementById(id).value="")}
+function renderAdmin(){document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="cart-row"><div><b>${esc(p.name)}</b><div class="muted">৳${money(p.price)}</div></div><div><button class="btn secondary" onclick="editProduct(${p.id})">সম্পাদনা</button> <button class="btn danger" onclick="deleteProduct(${p.id})">মুছুন</button></div></div>`).join("")}
+renderProducts();
+</script>
+</body></html>
